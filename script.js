@@ -306,10 +306,24 @@ function startApplication() {
 
 function normalizePhone(id) {
     let inp = document.getElementById(id);
-    // Simply remove non-digits and keep max 9 digits
-    // Validation of format occurs on submit (doLogin), not during typing
-    let val = inp.value.replace(/\D/g, '');
-    if (val.length > 9) val = val.substring(0, 9);
+    let val = inp.value.replace(/\D/g, ''); // Remove non-digits
+    
+    // Determine format and set max length
+    // If starts with 237: allow up to 12 digits (country code + number)
+    // If starts with 07: allow up to 10 digits (07 + 7 digits)
+    // Otherwise (starts with 7): allow up to 9 digits
+    let raw = val;
+    let maxLen = 9; // default
+    
+    if (raw.startsWith('237')) {
+        maxLen = 12; // +237 + 9 digits
+    } else if (raw.startsWith('07')) {
+        maxLen = 10; // 07 + 7 digits
+    } else if (raw.length > 0 && raw.startsWith('7')) {
+        maxLen = 9; // 9 digits starting with 7
+    }
+    
+    if (val.length > maxLen) val = val.substring(0, maxLen);
     inp.value = val;
 }
 
@@ -499,7 +513,7 @@ async function doLogin() {
     
     if (!validPhone) {
         S.isSubmitting = false;
-        showLgnMsg('error', 'Phone must be: +237 followed by 9 digits, or 07 followed by 7 digits, or 9 digits starting with 7 (e.g., 771234567)');
+        showLgnMsg('error', 'Phone must be: +237 followed by 9 digits (e.g., +237771234567), or 07 followed by 7 digits (e.g., 0771234567), or 9 digits starting with 7 (e.g., 771234567)');
         return;
     }
 
