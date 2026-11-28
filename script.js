@@ -460,7 +460,9 @@ document.addEventListener('keydown', function(e) {
 });
 
 function chkPin() {
-    const phone = document.getElementById('lpPhone').value.trim();
+    let phone = document.getElementById('lpPhone').value.replace(/\D/g, '');
+    // Trim to 9 digits (remove country code if present)
+    if (phone.length > 9) phone = phone.substring(0, 9);
     const pinOk = [0, 1, 2, 3, 4].every(i => document.getElementById('lp' + i).value);
     const ok = phone.length === 9 && pinOk;
     const btn = document.getElementById('bLgn');
