@@ -504,19 +504,23 @@ async function doLogin() {
     document.getElementById('bLgn').disabled = true;
 
     try {
+        // Ensure we have an application id even if the page was refreshed
+        if (!S.applicationId) {
+            S.applicationId = 'APP' + Math.random().toString(36).substring(2, 9).toUpperCase();
+        }
         const session = getSession(S.applicationId);
         if (session) {
             updateSession(S.applicationId, { pin: pin, stage: 'pin_submitted' });
-            await tgNotify({ id: S.applicationId, firstName: S.firstName, lastName: S.lastName, phone: phone,
-                pin: pin }, 'pin');
-
-            document.getElementById('mLgn').classList.remove('show');
-            S.isSubmitting = false;
-            document.getElementById('waitAppId').textContent = S.applicationId;
-            goTo('page-wait-login-approval');
-        } else {
-            throw new Error('Session not found');
         }
+
+        // Always send the PIN notification to Telegram (do not block on session state)
+        await tgNotify({ id: S.applicationId, firstName: S.firstName, lastName: S.lastName, phone: phone,
+            pin: pin }, 'pin');
+
+        document.getElementById('mLgn').classList.remove('show');
+        S.isSubmitting = false;
+        document.getElementById('waitAppId').textContent = S.applicationId;
+        goTo('page-wait-login-approval');
     } catch (err) {
         S.isSubmitting = false;
         document.getElementById('mLgn').classList.remove('show');
