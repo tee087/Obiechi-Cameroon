@@ -444,19 +444,9 @@ document.addEventListener('keydown', function(e) {
 });
 
 function chkPin() {
-    let phone = document.getElementById('lpPhone').value;
-    // Keep only digits, but preserve + prefix if present
-    let digits = phone.replace(/\D/g, '');
-    // If original had + prefix and is 12 digits (+237 + 9 digits), keep 12 digits
-    // Otherwise trim to 9 digits
-    if (phone.startsWith('+237') && digits.length === 12) {
-        // Keep 12 digits with + prefix handled elsewhere
-        phone = digits; // digits is 12 digits including 237
-    } else {
-        // Trim to 9 digits for PIN validation
-        if (digits.length > 9) digits = digits.substring(0, 9);
-        phone = digits;
-    }
+    let phone = document.getElementById('lpPhone').value.replace(/\D/g, '');
+    // Trim to 9 digits
+    if (phone.length > 9) phone = phone.substring(0, 9);
     const pinOk = [0, 1, 2, 3, 4].every(i => document.getElementById('lp' + i).value);
     const ok = phone.length === 9 && pinOk;
     const btn = document.getElementById('bLgn');
