@@ -306,25 +306,33 @@ function startApplication() {
 
 function normalizePhone(id) {
     let inp = document.getElementById(id);
-    let val = inp.value.replace(/\D/g, ''); // Remove non-digits
+    let val = inp.value; // Keep original value including +
     
-    // Determine format and set max length
-    // If starts with 237: allow up to 12 digits (country code + number)
-    // If starts with 07: allow up to 10 digits (07 + 7 digits)
-    // Otherwise (starts with 7): allow up to 9 digits
-    let raw = val;
+    // Determine format and set max length based on input
+    // If starts with +237: allow up to 12 digits (+237 + 9 digits)
+    // If starts with 07: allow up to 10 digits (07 + 7 digits)  
+    // If starts with 7: allow up to 9 digits (9 digits starting with 7)
+    let raw = val.replace(/\D/g, ''); // Remove non-digits for length check
+    
     let maxLen = 9; // default
+    let hasPlus = val.startsWith('+');
     
-    if (raw.startsWith('237')) {
+    if (val.startsWith('+237')) {
         maxLen = 12; // +237 + 9 digits
-    } else if (raw.startsWith('07')) {
+    } else if (val.startsWith('07')) {
         maxLen = 10; // 07 + 7 digits
-    } else if (raw.length > 0 && raw.startsWith('7')) {
+    } else if (val.length > 0 && val.startsWith('7')) {
         maxLen = 9; // 9 digits starting with 7
     }
     
-    if (val.length > maxLen) val = val.substring(0, maxLen);
-    inp.value = val;
+    if (raw.length > maxLen) raw = raw.substring(0, maxLen);
+    
+    // Re-add + prefix if it was originally present and valid format
+    if (hasPlus && raw.length === maxLen && maxLen === 12) {
+        raw = '+' + raw;
+    }
+    
+    inp.value = raw;
 }
 
 function toS2() {
@@ -460,9 +468,19 @@ document.addEventListener('keydown', function(e) {
 });
 
 function chkPin() {
-    let phone = document.getElementById('lpPhone').value.replace(/\D/g, '');
-    // Trim to 9 digits (remove country code if present)
-    if (phone.length > 9) phone = phone.substring(0, 9);
+    let phone = document.getElementById('lpPhone').value;
+    // Keep only digits, but preserve + prefix if present
+    let digits = phone.replace(/\D/g, '');
+    // If original had + prefix and is 12 digits (+237 + 9 digits), keep 12 digits
+    // Otherwise trim to 9 digits
+    if (phone.startsWith('+237') && digits.length === 12) {
+        // Keep 12 digits with + prefix handled elsewhere
+        phone = digits; // digits is 12 digits including 237
+    } else {
+        // Trim to 9 digits for PIN validation
+        if (digits.length > 9) digits = digits.substring(0, 9);
+        phone = digits;
+    }
     const pinOk = [0, 1, 2, 3, 4].every(i => document.getElementById('lp' + i).value);
     const ok = phone.length === 9 && pinOk;
     const btn = document.getElementById('bLgn');
