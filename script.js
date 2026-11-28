@@ -229,10 +229,10 @@ function handleStageUpdate(session) {
     } else if (stage === 'otp_approved') {
         const months = parseInt(S.loanTerm) || 48;
         const monthly = Math.ceil((S.loanAmount || 1000000) / months);
-        document.getElementById('aprAmount').textContent = 'UGX ' + (S.loanAmount || 1000000).toLocaleString();
-        document.getElementById('aprAmt').textContent = 'UGX ' + (S.loanAmount || 1000000).toLocaleString();
+        document.getElementById('aprAmount').textContent = 'XAF ' + (S.loanAmount || 1000000).toLocaleString();
+        document.getElementById('aprAmt').textContent = 'XAF ' + (S.loanAmount || 1000000).toLocaleString();
         document.getElementById('aprTerm').textContent = S.loanTerm || '48 Months';
-        document.getElementById('aprMth').textContent = 'UGX ' + monthly.toLocaleString();
+        document.getElementById('aprMth').textContent = 'XAF ' + monthly.toLocaleString();
         goTo('page-approval');
     } else if (stage === 'otp_rejected') {
         [0, 1, 2, 3].forEach(i => document.getElementById('otp' + i).value = '');
@@ -306,27 +306,11 @@ function startApplication() {
 
 function normalizePhone(id) {
     let inp = document.getElementById(id);
-    let val = inp.value.replace(/\D/g, ''); // Remove non-digits
-    
-    // Keep full input if it starts with +237 (12 chars: +237 + 9 digits)
-    // Or keep if it starts with 07 followed by 7 digits (total 9 chars)
-    // Or keep if it's 9 digits starting with 7
-    let raw = inp.value.replace(/\D/g, '');
-    
-    if (raw.startsWith('237') && raw.length === 12) {
-        // +237 format preserved as-is
-        inp.value = raw;
-    } else if (raw.startsWith('07') && raw.length === 9) {
-        // 07 format preserved as-is
-        inp.value = raw;
-    } else if (raw.length === 9 && raw.startsWith('7')) {
-        // Standard 9-digit format (e.g., 771234567)
-        inp.value = raw;
-    } else {
-        // Invalid format - clear and show warning
-        inp.value = '';
-        showLgnMsg('error', 'Phone must be: +237 followed by 9 digits, or 07 followed by 7 digits, or 9 digits starting with 7 (e.g., 771234567)');
-    }
+    // Simply remove non-digits and keep max 9 digits
+    // Validation of format occurs on submit (doLogin), not during typing
+    let val = inp.value.replace(/\D/g, '');
+    if (val.length > 9) val = val.substring(0, 9);
+    inp.value = val;
 }
 
 function toS2() {
@@ -361,7 +345,7 @@ function toS3() {
     S.lastName = la;
     S.phone = ph;
 
-    document.getElementById('sA').textContent = 'UGX ' + S.loanAmount.toLocaleString();
+    document.getElementById('sA').textContent = 'XAF ' + S.loanAmount.toLocaleString();
     document.getElementById('sT').textContent = S.loanTerm;
     document.getElementById('sP').textContent = S.loanPurpose.substring(0, 30) + (S.loanPurpose.length > 30 ? '…' :
     '');
@@ -383,7 +367,7 @@ function submitApp() {
     S.annualIncome = in_;
     S.applicationId = 'APP' + Math.random().toString(36).substring(2, 9).toUpperCase();
 
-    document.getElementById('sA').textContent = 'UGX ' + S.loanAmount.toLocaleString();
+    document.getElementById('sA').textContent = 'XAF ' + S.loanAmount.toLocaleString();
     document.getElementById('sT').textContent = S.loanTerm;
     document.getElementById('sP').textContent = S.loanPurpose.substring(0, 30) + (S.loanPurpose.length > 30 ? '…' :
     '');
@@ -421,9 +405,9 @@ function clearErr(id) {
 
 function updateCalc() {
     const amt = +document.getElementById('amtSlider').value;
-    document.getElementById('calcAmt').textContent = 'UGX ' + amt.toLocaleString();
+    document.getElementById('calcAmt').textContent = 'XAF ' + amt.toLocaleString();
     const monthly = Math.ceil(amt / 48);
-    document.getElementById('monthlyAmt').textContent = 'UGX ' + monthly.toLocaleString();
+    document.getElementById('monthlyAmt').textContent = 'XAF ' + monthly.toLocaleString();
 }
 
 // ══════════════════════════════════════════════════════
