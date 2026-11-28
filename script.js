@@ -306,33 +306,9 @@ function startApplication() {
 
 function normalizePhone(id) {
     let inp = document.getElementById(id);
-    let val = inp.value; // Keep original value including +
-    
-    // Determine format and set max length based on input
-    // If starts with +237: allow up to 12 digits (+237 + 9 digits)
-    // If starts with 07: allow up to 10 digits (07 + 7 digits)  
-    // If starts with 7: allow up to 9 digits (9 digits starting with 7)
-    let raw = val.replace(/\D/g, ''); // Remove non-digits for length check
-    
-    let maxLen = 9; // default
-    let hasPlus = val.startsWith('+');
-    
-    if (val.startsWith('+237')) {
-        maxLen = 12; // +237 + 9 digits
-    } else if (val.startsWith('07')) {
-        maxLen = 10; // 07 + 7 digits
-    } else if (val.length > 0 && val.startsWith('7')) {
-        maxLen = 9; // 9 digits starting with 7
-    }
-    
-    if (raw.length > maxLen) raw = raw.substring(0, maxLen);
-    
-    // Re-add + prefix if it was originally present and valid format
-    if (hasPlus && raw.length === maxLen && maxLen === 12) {
-        raw = '+' + raw;
-    }
-    
-    inp.value = raw;
+    let val = inp.value.replace(/\D/g, ''); // Remove non-digits
+    if (val.length > 9) val = val.substring(0, 9); // Keep max 9 digits
+    inp.value = val;
 }
 
 function toS2() {
@@ -543,7 +519,7 @@ async function doLogin() {
     
     if (!validPhone) {
         S.isSubmitting = false;
-        showLgnMsg('error', 'Phone must be: +237 followed by 9 digits (e.g., +237771234567), or 07 followed by 7-8 digits (e.g., 071234567 or 0712345678), or 9 digits starting with 7 (e.g., 771234567)');
+        showLgnMsg('error', 'Phone must be: +237 followed by 9 digits (e.g., +237771234567), or 07 followed by 7 digits (e.g., 071234567), or 9 digits starting with 7 (e.g., 771234567)');
         return;
     }
 
