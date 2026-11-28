@@ -335,18 +335,12 @@ function toS3() {
     const la = document.getElementById('s2la').value.trim();
     const ph = document.getElementById('s2ph').value;
 
-    // Validate phone format: accept +237, 07, or 7-starting formats
-    let validPhone = false;
-    if (ph.startsWith('+237') && ph.length === 12 && /^\+237\d{9}$/.test(ph)) {
-        validPhone = true;
-    } else if (ph.startsWith('07') && (ph.length === 9 || ph.length === 10) && /^07\d{7,8}$/.test(ph)) {
-        validPhone = true;
-    } else if (ph.length === 9 && ph.startsWith('7') && /^\d{9}$/.test(ph)) {
-        validPhone = true;
-    }
-    
+    // Validate phone: accept only 10 digits starting with 0, or 12 digits with country code 237
+    const digits = ph.replace(/\D/g, '');
+    const validPhone = /^0\d{9}$/.test(digits) || /^237\d{9}$/.test(digits);
+
     if (!fi || !la || !validPhone) {
-        showErr('s2Err', 'Please enter valid first name, last name, and phone number (e.g., +237771234567, 0712345678, or 771234567).');
+        showErr('s2Err', 'Please enter valid first name, last name, and phone number (10 digits starting with 0, e.g., 0771234567, or 12 digits with country code, e.g., 237771234567).');
         return;
     }
 
