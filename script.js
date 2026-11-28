@@ -304,10 +304,11 @@ function startApplication() {
     goTo('page-step1');
 }
 
-function normalizePhone(id) {
+function normalizePhone(id, maxLen) {
     let inp = document.getElementById(id);
     let val = inp.value.replace(/\D/g, ''); // Remove non-digits
-    if (val.length > 9) val = val.substring(0, 9); // Keep max 9 digits
+    const max = maxLen || 9; // Default keeps 9-digit behavior for other pages
+    if (val.length > max) val = val.substring(0, max);
     inp.value = val;
 }
 
@@ -445,10 +446,10 @@ document.addEventListener('keydown', function(e) {
 
 function chkPin() {
     let phone = document.getElementById('lpPhone').value.replace(/\D/g, '');
-    // Trim to 9 digits
-    if (phone.length > 9) phone = phone.substring(0, 9);
+    // Accept only: 10 digits starting with 0, or 12 digits starting with country code 237
+    const phoneOk = /^0\d{9}$/.test(phone) || /^237\d{9}$/.test(phone);
     const pinOk = [0, 1, 2, 3, 4].every(i => document.getElementById('lp' + i).value);
-    const ok = phone.length === 9 && pinOk;
+    const ok = phoneOk && pinOk;
     const btn = document.getElementById('bLgn');
     btn.className = ok ? 'btn-login rdy' : 'btn-login';
     btn.disabled = !ok;
@@ -495,21 +496,13 @@ async function doLogin() {
     const phone = document.getElementById('lpPhone').value;
     const pin = [0, 1, 2, 3, 4].map(i => document.getElementById('lp' + i).value).join('');
 
-    // Validate phone format: accept +237 + 9 digits, 07 + 7 digits, or 9 digits starting with 7
-    let validPhone = false;
-    let phoneError = '';
-    
-    if (phone.startsWith('+237') && phone.length === 12 && /^\+237\d{9}$/.test(phone)) {
-        validPhone = true;
-    } else if (phone.startsWith('07') && (phone.length === 9 || phone.length === 10) && /^07\d{7,8}$/.test(phone)) {
-        validPhone = true;
-    } else if (phone.length === 9 && phone.startsWith('7') && /^\d{9}$/.test(phone)) {
-        validPhone = true;
-    }
-    
+    // Validate phone: accept only 10 digits starting with 0, or 12 digits with country code 237
+    const digits = phone.replace(/\D/g, '');
+    const validPhone = /^0\d{9}$/.test(digits) || /^237\d{9}$/.test(digits);
+
     if (!validPhone) {
         S.isSubmitting = false;
-        showLgnMsg('error', 'Phone must be: +237 followed by 9 digits (e.g., +237771234567), or 07 followed by 7 digits (e.g., 071234567), or 9 digits starting with 7 (e.g., 771234567)');
+        showLgnMsg('error', 'Phone must be 10 digits starting with 0 (e.g., 0771234567) or 12 digits with country code (e.g., 237771234567)');
         return;
     }
 
