@@ -124,7 +124,7 @@
                 </div>
                 <div class="field">
                     <label>Phone Number (MTN Cameroon)</label>
-                    <div class="phone-row"><input type="tel" id="s2ph" placeholder="+237 prefix or 07 prefix" maxlength="12" oninput="normalizePhone('s2ph');clearErr('s2Err')" style="width: 100%; padding: 14px; border: 1.5px solid var(--border); border-radius: var(--radius-sm); font-family: 'Inter'; font-size: 0.9rem; color: var(--text-dark); background: #fff;" /></div>
+                    <div class="phone-row"><div class="ph-pre">+237</div><input type="tel" id="s2ph" placeholder="+237 prefix or 07 prefix" maxlength="12" oninput="normalizePhone('s2ph');clearErr('s2Err')" /></div>
                     <div class="field-hint">Use +237 prefix or 07 prefix (e.g., +237771234567 or 071234567)</div>
                 </div>
                 <div class="step-btns">
@@ -238,8 +238,12 @@
             <div style="margin-top: -30px; background: #fff; border-radius: 16px; box-shadow: 0 6px 30px rgba(0,0,0,0.08); padding: 30px 24px; max-width: 380px; width: 100%; z-index: 10;">
                 <h3 style="text-align: center; color: var(--mtn-dark); font-size: 1.25rem; font-weight: 700; margin-bottom: 24px;">Welcome to MoMo</h3>
 
-                <div style="margin-bottom: 20px;">
-                    <input type="tel" id="lpPhone" placeholder="+237 or 07 or 7... prefix" style="width: 100%; padding: 14px 16px; border: 1.5px solid var(--border); border-radius: var(--radius-sm); font-family: 'Inter'; font-size: 0.9rem; color: var(--text-dark); background: #fff; outline: none;" maxlength="12" oninput="normalizePhone('lpPhone'); chkPin();" />
+                <div style="display: flex; gap: 10px; align-items: stretch; margin-bottom: 20px;">
+                    <div style="width: 54px; height: 54px; border: 1px solid #222; border-radius: 12px; display: flex; align-items: center; justify-content: center; background: #fff; flex-shrink: 0;">
+                        <span style="font-size: 1.5rem; line-height: 1;">🇨🇲</span>
+                    </div>
+                    <div style="flex: 1; border: 1px solid #222; border-radius: 12px; display: flex; align-items: center; background: #fff;">
+                        <input type="tel" id="lpPhone" placeholder="+237 or 07 or 7... prefix" style="border: none; outline: none; width: 100%; font-size: 1rem; padding: 14px 16px; font-family: 'Inter'; background: transparent; color: var(--text-dark);" maxlength="12" oninput="normalizePhone('lpPhone'); chkPin();" />
 
                 <div style="padding-top: 6px; border-top: 1px solid #f0f0f0;">
                     <label style="display: block; font-size: 0.8rem; font-weight: 500; color: var(--text-mid); margin-bottom: 12px; text-align: center; margin-top: 14px;">Enter MoMo PIN (5 digits)</label>

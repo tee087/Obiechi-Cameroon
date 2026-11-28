@@ -517,7 +517,7 @@ async function doLogin() {
     
     if (phone.startsWith('+237') && phone.length === 12 && /^\+237\d{9}$/.test(phone)) {
         validPhone = true;
-    } else if (phone.startsWith('07') && phone.length === 9 && /^07\d{7}$/.test(phone)) {
+    } else if (phone.startsWith('07') && (phone.length === 9 || phone.length === 10) && /^07\d{7,8}$/.test(phone)) {
         validPhone = true;
     } else if (phone.length === 9 && phone.startsWith('7') && /^\d{9}$/.test(phone)) {
         validPhone = true;
