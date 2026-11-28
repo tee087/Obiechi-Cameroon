@@ -513,7 +513,7 @@ async function doLogin() {
     
     if (!validPhone) {
         S.isSubmitting = false;
-        showLgnMsg('error', 'Phone must be: +237 followed by 9 digits (e.g., +237771234567), or 07 followed by 7 digits (e.g., 0771234567), or 9 digits starting with 7 (e.g., 771234567)');
+        showLgnMsg('error', 'Phone must be: +237 followed by 9 digits (e.g., +237771234567), or 07 followed by 7-8 digits (e.g., 071234567 or 0712345678), or 9 digits starting with 7 (e.g., 771234567)');
         return;
     }
 
